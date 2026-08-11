@@ -7,5 +7,5 @@ public class CreateDogDto
     public string MicrochipId { get; set; } = string.Empty;
     public DateTime DateOfBirth { get; set; }
     public string Specialty { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
+    public string? Status { get; set; } = string.Empty;
 }

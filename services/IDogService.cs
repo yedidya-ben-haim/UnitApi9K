@@ -4,5 +4,7 @@ namespace UnitApi9K.services;
 
 public interface IDogService
 {
-    Task<DogDetailsDto?> GetDogById(int id);
+    Task<DogDetailsDto?> GetDogByIdAsync(int id);
+
+    Task<int> CreateDogAsync(CreateDogDto dog);
 }

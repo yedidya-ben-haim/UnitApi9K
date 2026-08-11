@@ -19,7 +19,7 @@ public class DogsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<DogDetailsDto>> GetDogById(int id)
     {
-        var dog = await _service.GetDogById(id);
+        var dog = await _service.GetDogByIdAsync(id);
 
         if (dog is null)
         {
