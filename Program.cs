@@ -20,6 +20,8 @@ builder.Services.AddDbContext<Unit9KDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Services.AddScoped<IDogService, DogService>();
+builder.Services.AddScoped<IHandlerService, HandlerService>();
+builder.Services.AddScoped<ITrainingSessionService, TrainingSessionService>();
 
 var app = builder.Build();
 

@@ -29,5 +29,12 @@ public class DogsController : ControllerBase
         return Ok(dog);
     }
 
-
+    //POST /api/dogs
+    [HttpPost]
+    public async Task<ActionResult<int>> CreateDogAsync(CreateDogDto dog)
+    {
+        return Ok(await _service.CreateDogAsync(dog));
+    }
+    
+    
 }

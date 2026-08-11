@@ -31,6 +31,7 @@ public class DogService: IDogService
 
     public async Task<int> CreateDogAsync(CreateDogDto dog)
     {
+        
         if (dog.Status is null)
         {
             dog.Status = "InTraining";
