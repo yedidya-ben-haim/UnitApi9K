@@ -46,6 +46,11 @@ public class TrainingSessionService: ITrainingSessionService
         }).ToListAsync();
     }
 
+    public Task<IEnumerable<TrainingSessionPagingDto>> GetTrainingSessionPagingAsync(int page, int pageSize)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<TrainingSessionResponseDto> CreateTrainingSessionAsync(TrainingSessionCreateDto trainingSession)
     {
         var passed = trainingSession.PerformanceScore >= 75;
