@@ -1,6 +1,8 @@
+using UnitApi9K.DTOs;
+
 namespace UnitApi9K.services;
 
 public interface IDogService
 {
-    Task<IEnumerable<>>
+    Task<DogDetailsDto?> GetDogById(int id);
 }
