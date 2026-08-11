@@ -56,6 +56,32 @@ public class DogsController : ControllerBase
     [HttpGet("search")]
     public async Task<ActionResult<IEnumerable<DogFilteredDto>>> SearchDog(string? specialty, string? status)
     {
+        var allowedSpecialty = new[]
+        {
+            "ExplosiveDetection", 
+            "NarcoticsDetection", 
+            "Tracking", 
+            "Attack", 
+            "Search"
+        };
+
+        var allowedStatus = new[]
+        {
+            "Active",
+            "InTraining",
+            "Retired"
+        };
+
+        if (!allowedSpecialty.Contains(specialty) && !string.IsNullOrWhiteSpace(specialty))
+        {
+            return BadRequest("Invalid specialty");
+        }
+
+        if (!allowedStatus.Contains(status) && !string.IsNullOrWhiteSpace(status))
+        {
+            return BadRequest("Invalid status");
+        }
+        
         return Ok(await _service.SearchDogAsync(specialty, status));
     }
 }
