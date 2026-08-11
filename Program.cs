@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UnitApi9K.Data;
+using UnitApi9K.services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,8 @@ var connectionString =
 
 builder.Services.AddDbContext<Unit9KDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+
+builder.Services.AddScoped<IDogService, DogService>();
 
 var app = builder.Build();
 
