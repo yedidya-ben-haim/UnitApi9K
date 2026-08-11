@@ -21,8 +21,8 @@ public class CreateDogDto
     
     [Required]
     [AllowedValues("ExplosiveDetection", "NarcoticsDetection", "Tracking", "Attack", "Search")]
-    public string Specialty { get; set; } = string.Empty;    
-    
-    [AllowedValues("Active", "InTraining", "Retired")]
-    public string? Status { get; set; } = string.Empty;
+    public string Specialty { get; set; } = string.Empty;
+
+    [AllowedValues("Active", "InTraining", "Retired", null)]
+    public string? Status { get; set; }
 }

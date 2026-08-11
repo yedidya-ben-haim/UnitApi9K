@@ -23,9 +23,8 @@ public class HandlerController: ControllerBase
 
         if (!deleted)
         {
-            return NotFound();
+            return NotFound("the handler not found");
         }
-
         return NoContent();
     }
 }

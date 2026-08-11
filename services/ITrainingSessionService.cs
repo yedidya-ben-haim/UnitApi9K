@@ -1,6 +1,10 @@
+using UnitApi9K.DTOs;
+using UnitApi9K.Models;
+
 namespace UnitApi9K.services;
 
 public interface ITrainingSessionService
 {
-    Task<>
+    Task<TrainingSessionResponseDto> CreateTrainingSessionAsync(TrainingSessionCreateDto trainingSession);
+    Task<TrainingSessionResponseDto?> GetTrainingSessionByIdAsync(int id);
 }

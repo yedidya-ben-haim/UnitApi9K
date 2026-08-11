@@ -10,12 +10,9 @@ public class Unit9KDbContext : DbContext
     {
     }
 
-    
-
     public DbSet<Handler> Handlers { get; set; } = null!;
     public DbSet<Dog> Dogs { get; set; } = null!;
     public DbSet<TrainingSession> TrainingSessions { get; set; } = null!;
-    
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +38,4 @@ public class Unit9KDbContext : DbContext
             .HasIndex(e => e.MicrochipId)
             .IsUnique();
     }
-
-
 }
