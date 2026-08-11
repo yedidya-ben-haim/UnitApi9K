@@ -84,4 +84,11 @@ public class DogsController : ControllerBase
         
         return Ok(await _service.SearchDogAsync(specialty, status));
     }
+    
+    //GET /api/dogs/with-handler
+    [HttpGet("with-handler")]
+    public async Task<ActionResult<IEnumerable<DogWithHandlerDto>>> GetDogsWithHandlerAsync()
+    {
+        return Ok(await _service.GetDogsWithHandlerAsync());
+    }
 }

@@ -32,7 +32,7 @@ public class TrainingSessionController: ControllerBase
     }
     
     //POST /api/training-sessions
-    [HttpPost()]
+    [HttpPost]
     public async Task<ActionResult<TrainingSessionResponseDto>> CreateTrainingSessionAsync(TrainingSessionCreateDto trainingSession)
     {
         var dog = await _dogService.GetDogByIdAsync(trainingSession.dogId);
@@ -58,5 +58,14 @@ public class TrainingSessionController: ControllerBase
             newTrainingSession);
 
     }
+    
+    //GET /api/training-sessions/detailed
+    [HttpGet("detailed")]
+    public async Task<ActionResult<IEnumerable<TrainingSessionDetailDto>>> GetTrainingSessionDetailsAsync()
+    {
+        return Ok(await _service.GetTrainingSessionDetailsAsync());
+    }
+    
+    //GET /api/training-sessions/paged
     
 }

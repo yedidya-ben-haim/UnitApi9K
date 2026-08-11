@@ -86,5 +86,31 @@ public class DogService: IDogService
             Status = d.Status
         }).ToListAsync();
     }
-     
+
+    public async Task<IEnumerable<DogWithHandlerDto>> GetDogsWithHandlerAsync()
+    {
+        return await _context.Dogs
+            .Select(d => new DogWithHandlerDto
+            {
+                Id = d.Id,
+                Name = d.Name,
+                Specialty = d.Specialty,
+                Status = d.Status,
+                HandlerName = d.Handler.FullName ?? "no handler",
+                HandlerRank = d.Handler.Rank
+            }).ToListAsync();
+    }
+
+    public Task<DogPerformanceSummaryDto> GetDogPerformanceSummaryAsync()
+    {
+        // return await _context.Dogs
+        //     .Select(d => new DogPerformanceSummaryDto
+        //     {
+        //         Id = d.Id,
+        //         Name = d.Name,
+        //         TrainingCount = d.TrainingSessions.Count,
+        //         AvgPerformanceScore = d.TrainingSessions.Average(t => t.PerformanceScore)
+        //     });
+        throw new NotImplementedException();
+    }
 }

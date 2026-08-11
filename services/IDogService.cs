@@ -8,6 +8,6 @@ public interface IDogService
     Task<DogResponseDto> CreateDogAsync(CreateDogDto dog);
     Task<bool> ExistsMicrochipIdAsync(string microchipId);
     Task<IEnumerable<DogFilteredDto>> SearchDogAsync(string? specialty, string? status);
-
+    Task<IEnumerable<DogWithHandlerDto>> GetDogsWithHandlerAsync();
 
 }

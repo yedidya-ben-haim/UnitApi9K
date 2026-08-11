@@ -7,4 +7,5 @@ public interface ITrainingSessionService
 {
     Task<TrainingSessionResponseDto> CreateTrainingSessionAsync(TrainingSessionCreateDto trainingSession);
     Task<TrainingSessionResponseDto?> GetTrainingSessionByIdAsync(int id);
+    Task<IEnumerable<TrainingSessionDetailDto>> GetTrainingSessionDetailsAsync();
 }

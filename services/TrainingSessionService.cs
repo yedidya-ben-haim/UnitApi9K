@@ -28,7 +28,24 @@ public class TrainingSessionService: ITrainingSessionService
             })
             .FirstOrDefaultAsync(t => t.Id == id);
     }
-    
+
+    public async Task<IEnumerable<TrainingSessionDetailDto>> GetTrainingSessionDetailsAsync()
+    {
+        return await _context.TrainingSessions.Select(t => new TrainingSessionDetailDto
+        {
+            Id = t.Id,
+            SessionDate = t.SessionDate,
+            DurationMinutes = t.DurationMinutes,
+            TrainingType = t.TrainingType,
+            PerformanceScore = t.PerformanceScore,
+            Passed = t.Passed,
+            Evaluator = t.Evaluator,
+            DogName = t.Dog.Name,
+            DogSpecialty = t.Dog.Specialty,
+            HandlerName = t.Dog.Handler.FullName?? "no handler"
+        }).ToListAsync();
+    }
+
     public async Task<TrainingSessionResponseDto> CreateTrainingSessionAsync(TrainingSessionCreateDto trainingSession)
     {
         var passed = trainingSession.PerformanceScore >= 75;
