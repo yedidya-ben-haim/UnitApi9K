@@ -31,10 +31,31 @@ public class DogsController : ControllerBase
 
     //POST /api/dogs
     [HttpPost]
-    public async Task<ActionResult<int>> CreateDogAsync(CreateDogDto dog)
+    public async Task<ActionResult<DogResponseDto>> CreateDog(CreateDogDto dog)
     {
-        return Ok(await _service.CreateDogAsync(dog));
+        var microchipIdExist = await _service.ExistsMicrochipIdAsync(dog.MicrochipId);
+
+        if (microchipIdExist)
+        {
+            return BadRequest("MicrochipId is exist");
+        }
+        if (dog.DateOfBirth >= DateTime.Today)
+        {
+            return BadRequest("DateOfBirth must be a date in the past");
+        }
+        
+        var dogCreated =  await _service.CreateDogAsync(dog);
+
+        return CreatedAtAction(nameof(GetDogById), 
+            new { id = dogCreated.Id }, 
+            dogCreated);
+
     }
     
-    
+    //GET /api/dogs/search
+    [HttpGet("search")]
+    public async Task<ActionResult<IEnumerable<DogFilteredDto>>> SearchDog(string? specialty, string? status)
+    {
+        return Ok(await _service.SearchDogAsync(specialty, status));
+    }
 }

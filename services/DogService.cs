@@ -29,13 +29,10 @@ public class DogService: IDogService
             }).FirstOrDefaultAsync();
     }
 
-    public async Task<int> CreateDogAsync(CreateDogDto dog)
+    public async Task<DogResponseDto> CreateDogAsync(CreateDogDto dog)
     {
         
-        if (dog.Status is null)
-        {
-            dog.Status = "InTraining";
-        }
+        dog.Status ??= "InTraining";
 
         var newDog = new Dog
         {
@@ -48,9 +45,46 @@ public class DogService: IDogService
         };
 
         _context.Dogs.Add(newDog);
-        var update = await _context.SaveChangesAsync();
-
-        return update;
-
+        await _context.SaveChangesAsync();
+        
+        return new DogResponseDto
+        {
+            Id = newDog.Id,
+            Name = newDog.Name,
+            Breed = newDog.Breed,
+            MicrochipId = newDog.MicrochipId,
+            DateOfBirth = newDog.DateOfBirth,
+            Specialty = newDog.Specialty,
+            Status = newDog.Status
+        };
     }
+
+    public async Task<bool> ExistsMicrochipIdAsync(string microchipId)
+    {
+        return await _context.Dogs.AnyAsync(d => d.MicrochipId == microchipId);
+    }
+
+    public async Task<IEnumerable<DogFilteredDto>> SearchDogAsync(string? specialty, string? status)
+    {
+        var query = _context.Dogs.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(specialty))
+        {
+                query = query.Where(d => d.Specialty == specialty);
+        }
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+                query = query.Where(d => d.Status == status);
+        }
+
+        return await query.Select(d => new DogFilteredDto
+        {
+            Id = d.Id,
+            Name = d.Name,
+            Breed = d.Breed,
+            Specialty = d.Specialty,
+            Status = d.Status
+        }).ToListAsync();
+    }
+     
 }
