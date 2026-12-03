@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חוק 5 שניות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful party game show
+   IDEA: a buzzer box on the coffee table
+   PICTURE: the giant countdown dial that is also the start button
+   COLOUR and TYPE: buzzer yellow, black, signal red; Rubik heavy
+   LAYOUT: one column, dial on top, scoreboard rows under it */
+:root{color-scheme:light dark;--bg:light-dark(#ffd400,#141210);--ink:light-dark(#141210,#fff6cc);--card:light-dark(#fff,#221f1b);--line:light-dark(#141210,#3a352e);--red:#ff3b1f;--grn:#14a44d;--mut:light-dark(#5b5130,#b8ad85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:38px;line-height:1.05;font-weight:900;margin:4px 0 2px;letter-spacing:-.5px}
+.sub{color:var(--mut);margin:0 0 18px}
+button{font:inherit;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:active{transform:translateY(1px)}
+.big{width:100%;min-height:58px;font-size:20px;font-weight:800;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big:disabled{opacity:.4}
+.row{display:flex;gap:8px}
+input{font:inherit;font-size:17px;flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 5px 0 var(--line)}
+.names{list-style:none;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.names li{display:flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.names li button{min-height:32px;width:32px;padding:0;border-radius:50%;border-width:0;background:var(--ink);color:var(--bg);font-size:18px;line-height:1}
+.empty{color:var(--mut);text-align:center;padding:10px 0}
+.hide{display:none!important}
+.now{text-align:center;margin:4px 0 6px}
+.now small{display:block;color:var(--mut);font-weight:600}
+.now b{display:block;font-size:clamp(30px,10vw,46px);font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+.dial{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto 14px;border:0;padding:0;border-radius:50%;background:var(--ink);box-shadow:0 8px 0 rgba(0,0,0,.35);display:block}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial .trk{stroke:rgba(255,255,255,.15)}
+.dial .arc{stroke:var(--bg);transition:stroke .2s}
+.dial.warn .arc{stroke:var(--red)}
+.dial .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--bg)}
+.dial .num{font-size:clamp(84px,30vw,128px);font-weight:900;line-height:1}
+.dial .hint{font-size:17px;font-weight:600;opacity:.85}
+.dial.over{animation:shake .5s 2}
+.dial.over .lbl{color:var(--red)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.dial.over{animation:none}}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.verdict button{min-height:56px;font-size:18px;font-weight:800;color:#fff;border-color:var(--line)}
+.ok{background:var(--grn)}.no{background:var(--red)}
+h2{font-size:22px;margin:22px 0 8px;font-weight:800}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
+.board li.cur{box-shadow:inset 0 0 0 3px var(--red)}
+.board .pos{font-weight:800;color:var(--mut);text-align:center}
+.board .nm{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.board .nm em{font-style:normal;font-size:13px;color:var(--red);display:block}
+.sc{display:flex;align-items:center;gap:6px}
+.sc button{width:44px;padding:0;font-size:22px;font-weight:800}
+.sc span{min-width:2.2ch;text-align:center;font-size:24px;font-weight:900}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.tools button{font-size:14px;padding:0 6px}
+.lead{margin-top:10px;text-align:center;color:var(--mut);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.modal .card{max-width:360px;width:100%;text-align:center}
+.modal p{font-size:18px;font-weight:600;margin:6px 0 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="setup">
+  <h1>חוק 5 שניות</h1>
+  <p class="sub">מכניסים את שמות המשתתפים, מגרילים סדר, ומתחילים</p>
+  <div class="card">
+    <form id="addForm" class="row">
+      <input id="nameIn" placeholder="שם משתתף" autocomplete="off" maxlength="24" aria-label="שם משתתף">
+      <button type="submit">הוספה</button>
+    </form>
+    <ul id="names" class="names"></ul>
+    <button id="startBtn" class="big">הגרלת סדר והתחלה</button>
+  </div>
+</section>
+
+<section id="game" class="hide">
+  <div class="now"><small id="roundLbl">סיבוב 1</small><b id="curName"></b></div>
+  <button id="dial" class="dial" aria-label="הפעלת טיימר">
+    <svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44" fill="none" stroke-width="7"/><circle id="arc" class="arc" cx="50" cy="50" r="44" fill="none" stroke-width="7" stroke-linecap="round"/></svg>
+    <span class="lbl"><span id="num" class="num">5</span><span id="hint" class="hint">לחצו להתחלה</span></span>
+  </button>
+  <div class="verdict">
+    <button id="okBtn" class="ok">ענה נכון +1</button>
+    <button id="noBtn" class="no">לא הספיק</button>
+  </div>
+  <button id="skipBtn" style="width:100%">דילוג לשחקן הבא בלי ניקוד</button>
+
+  <h2>טבלת ניקוד</h2>
+  <ul id="board" class="board"></ul>
+  <p id="lead" class="lead"></p>
+
+  <div class="tools">
+    <button id="reshuffle">הגרלה מחדש</button>
+    <button id="resetScore">איפוס ניקוד</button>
+    <button id="editBtn">עריכת משתתפים</button>
+  </div>
+</section>
+
+</div>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true">
+  <div class="card"><p id="mText"></p><div class="row"><button id="mYes" class="big" style="flex:1">כן</button><button id="mNo" style="flex:1">ביטול</button></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='five-sec-game';
+let st={players:[],turn:0,round:1,playing:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.players))st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+/* ---------- sound ---------- */
+let ac=null;
+const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac};
+const tone=(f,dur,type='sine',vol=.25,when=0)=>{const a=audio();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)};
+const tick=last=>tone(last?1200:880,.09,'square',.12);
+const buzzer=()=>{tone(180,.9,'sawtooth',.35);tone(140,.9,'square',.25);tone(90,.9,'sawtooth',.2,.05);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}};
+const ding=()=>{tone(988,.12,'sine',.3);tone(1319,.3,'sine',.3,.12)};
+
+/* ---------- setup ---------- */
+function renderNames(){
+  $('names').innerHTML=st.players.length?st.players.map((p,i)=>`<li>${esc(p.name)}<button data-i="${i}" aria-label="הסרה">×</button></li>`).join(''):'<li class="empty" style="border:0;background:none">עדיין אין משתתפים</li>';
+  $('startBtn').disabled=st.players.length<2;
+  $('startBtn').textContent=st.players.length<2?'צריך לפחות 2 משתתפים':'הגרלת סדר והתחלה';
+}
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('nameIn').value.trim();if(!n)return;
+  if(st.players.some(p=>p.name===n)){$('nameIn').select();return}
+  st.players.push({name:n,score:0});$('nameIn').value='';$('nameIn').focus();save();renderNames();
+});
+$('names').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;st.players.splice(+b.dataset.i,1);save();renderNames()});
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('startBtn').addEventListener('click',()=>{audio();shuffle(st.players);st.turn=0;st.round=1;st.playing=true;save();show()});
+
+/* ---------- game ---------- */
+const C=2*Math.PI*44;$('arc').style.strokeDasharray=C;
+let raf=0,t0=0,running=false,lastSec=6;
+function setDial(rem){
+  $('arc').style.strokeDashoffset=C*(1-rem/5);
+  $('num').textContent=Math.ceil(rem);
+  $('dial').classList.toggle('warn',rem<=2&&rem>0);
+}
+function resetDial(){cancelAnimationFrame(raf);running=false;setDial(5);$('dial').classList.remove('over','warn');$('hint').textContent='לחצו להתחלה';$('num').textContent='5'}
+function frame(now){
+  const rem=Math.max(0,5-(now-t0)/1000);setDial(rem);
+  const s=Math.ceil(rem);if(s<lastSec&&s>0){tick(s===1);lastSec=s}
+  if(rem<=0){running=false;$('num').textContent='0';$('hint').textContent='נגמר הזמן!';$('dial').classList.add('over');buzzer();return}
+  raf=requestAnimationFrame(frame);
+}
+$('dial').addEventListener('click',()=>{
+  audio();
+  if(running){resetDial();return}  // tap again = stop & reset
+  $('dial').classList.remove('over');t0=performance.now();lastSec=6;running=true;$('hint').textContent='לחיצה לעצירה';tick(false);raf=requestAnimationFrame(frame);
+});
+
+function next(points){
+  if(points){st.players[st.turn].score+=points;ding()}
+  st.turn++;if(st.turn>=st.players.length){st.turn=0;st.round++}
+  save();resetDial();renderGame();
+}
+$('okBtn').addEventListener('click',()=>next(1));
+$('noBtn').addEventListener('click',()=>next(0));
+$('skipBtn').addEventListener('click',()=>next(0));
+
+function renderGame(){
+  const p=st.players[st.turn];
+  $('curName').textContent=p?p.name:'';
+  $('roundLbl').textContent=`סיבוב ${st.round} · תור ${st.turn+1} מתוך ${st.players.length}`;
+  $('board').innerHTML=st.players.map((p,i)=>`<li class="${i===st.turn?'cur':''}"><span class="pos">${i+1}</span><span class="nm">${esc(p.name)}${i===st.turn?'<em>עכשיו בתור</em>':''}</span><span class="sc"><button data-d="-1" data-i="${i}" aria-label="הורדת נקודה">−</button><span>${p.score}</span><button data-d="1" data-i="${i}" aria-label="הוספת נקודה">+</button></span></li>`).join('');
+  const max=Math.max(...st.players.map(p=>p.score));
+  const top=st.players.filter(p=>p.score===max);
+  $('lead').textContent=max<=0?'עוד אין נקודות':top.length>1?`תיקו בראש עם ${max} נקודות`:`מוביל: ${top[0].name} עם ${max} נקודות`;
+}
+$('board').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const p=st.players[+b.dataset.i];p.score+=+b.dataset.d;save();renderGame()});
+
+/* ---------- confirm modal ---------- */
+let mAct=null;
+const ask=(t,f)=>{$('mText').textContent=t;mAct=f;$('modal').classList.remove('hide')};
+$('mYes').addEventListener('click',()=>{$('modal').classList.add('hide');mAct&&mAct()});
+$('mNo').addEventListener('click',()=>$('modal').classList.add('hide'));
+
+$('reshuffle').addEventListener('click',()=>ask('להגריל מחדש את סדר המשחק? הניקוד נשמר',()=>{shuffle(st.players);st.turn=0;save();resetDial();renderGame()}));
+$('resetScore').addEventListener('click',()=>ask('לאפס את הניקוד של כולם?',()=>{st.players.forEach(p=>p.score=0);st.turn=0;st.round=1;save();resetDial();renderGame()}));
+$('editBtn').addEventListener('click',()=>{resetDial();st.playing=false;save();show()});
+
+function show(){
+  $('setup').classList.toggle('hide',st.playing);$('game').classList.toggle('hide',!st.playing);
+  if(st.playing){if(st.turn>=st.players.length)st.turn=0;resetDial();renderGame()}else renderNames();
+}
+show();
+}
+</script>
+</body>
+</html>
